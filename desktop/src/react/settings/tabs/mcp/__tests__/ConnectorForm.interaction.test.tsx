@@ -138,3 +138,42 @@ describe('ConnectorForm connection type switch', () => {
     expect(screen.getByPlaceholderText('npx')).toBeTruthy();
   });
 });
+
+describe('ConnectorForm args single-space round-trip', () => {
+  function localConnector(): McpConnector {
+    return {
+      id: 'local-1',
+      name: 'Local MCP',
+      transport: 'stdio',
+      command: 'npx',
+      args: ['-y', 'local-mcp'],
+      status: 'stopped',
+      tools: [],
+    };
+  }
+
+  it('re-splits an edited args string on update, keeping quoted values intact', async () => {
+    const onUpdate = vi.fn(async () => {});
+    render(
+      <ConnectorForm editingConnector={localConnector()} onAdd={vi.fn()} onUpdate={onUpdate} />,
+    );
+
+    // args is the single line input, placeholder from the local stdio preset.
+    const args = screen.getByPlaceholderText('-y @modelcontextprotocol/server-github');
+    fireEvent.change(args, {
+      target: { value: ' --message  "hello world"  --flag   "" ' },
+    });
+    fireEvent.click(screen.getByText('settings.mcp.updateConnector'));
+
+    await waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
+    expect(onUpdate.mock.calls[0][0]).toBe('local-1');
+    // Runs of spaces fold into separators; quoted "hello world" is kept intact
+    // as one argument; empty quotes stay as an empty-string argument.
+    expect(onUpdate.mock.calls[0][1].args).toEqual([
+      '--message',
+      'hello world',
+      '--flag',
+      '',
+    ]);
+  });
+});

@@ -82,3 +82,28 @@ describe('ConnectorForm edit fidelity', () => {
     expect(html).toContain('settings.mcp.transportSse');
   });
 });
+
+describe('ConnectorForm args single-space round-trip', () => {
+  function stdioConnector(): McpConnector {
+    return {
+      id: 'local-1',
+      name: 'Local MCP',
+      transport: 'stdio',
+      command: 'npx',
+      args: ['-y', 'local-mcp', '--host', 'http://127.0.0.1:9222'],
+      status: 'stopped',
+      tools: [],
+    };
+  }
+
+  it('joins the args array with single spaces so the field stays editable', () => {
+    const html = renderToString(
+      <ConnectorForm editingConnector={stdioConnector()} onAdd={vi.fn()} onUpdate={vi.fn()} />,
+    );
+
+    // The list is joined by a single space (not "\n"), so it renders plainly in
+    // the single-line input and is not an unbroken, uneditable blob.
+    expect(html).toContain('-y local-mcp --host http://127.0.0.1:9222');
+    expect(html).not.toContain('-ylocal-mcp');
+  });
+});

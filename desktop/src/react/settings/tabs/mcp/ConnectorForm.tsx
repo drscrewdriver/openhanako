@@ -18,13 +18,50 @@ interface ConnectorFormProps {
   onCancelEdit?: () => void;
 }
 
+// Splits a whitespace-separated arg string into tokens while honoring quotes.
+// Runs of whitespace collapse into token boundaries, but quoted segments
+// ("a b", "", '') are kept intact as a single token — including empty quotes,
+// which stay as a literal empty-string argument and are not dropped.
+function splitArgsQuoted(value: string): string[] {
+  const tokens: string[] = [];
+  let current = '';
+  let quote: string | null = null;
+  let tokenActive = false; // true once a token has accumulated content (incl. an empty quoted pair)
+  const flush = () => {
+    if (tokenActive) tokens.push(current);
+    current = '';
+    tokenActive = false;
+  };
+  for (const ch of value) {
+    if (quote) {
+      if (ch === quote) {
+        quote = null;
+        tokenActive = true; // "" or '' yields an empty-string argument
+      } else {
+        current += ch;
+        tokenActive = true;
+      }
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      tokenActive = true; // opening quote marks the start of an arg
+    } else if (/\s/.test(ch)) {
+      flush();
+    } else {
+      current += ch;
+      tokenActive = true;
+    }
+  }
+  flush();
+  return tokens;
+}
+
 function parseArgs(value: string): string[] {
   const trimmed = value.trim();
   if (!trimmed) return [];
   if (trimmed.includes('\n')) {
     return trimmed.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
   }
-  return trimmed.split(/\s+/);
+  return splitArgsQuoted(trimmed);
 }
 
 const INITIAL_FORM = {
@@ -398,7 +435,7 @@ function formFromConnector(connector: McpConnector): typeof INITIAL_FORM {
     // connector it was editing the moment it opened.
     transport: connector.transport,
     command: connector.command || '',
-    args: (connector.args || []).join('\n'),
+    args: (connector.args || []).join(' '),
     cwd: connector.cwd || '',
     env: serializeKeyValueLines(connector.env),
     headers: serializeKeyValueLines(connector.headers),
