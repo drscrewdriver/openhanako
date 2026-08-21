@@ -2151,6 +2151,7 @@
       "statusNeedsAuth": "Needs sign-in",
       "command": "Command",
       "args": "Arguments",
+      "argsHint": "1 行に 1 引数。例: -y と @modelcontextprotocol/server-github を別々の行に。",
       "cwd": "Working Directory",
       "cwdPlaceholder": "Optional",
       "registryUrl": "Registry",

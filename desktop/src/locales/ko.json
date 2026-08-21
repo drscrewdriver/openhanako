@@ -2151,6 +2151,7 @@
       "statusNeedsAuth": "Needs sign-in",
       "command": "Command",
       "args": "Arguments",
+      "argsHint": "줄마다 인수 1개. 예: -y 와 @modelcontextprotocol/server-github 를 각 줄에.",
       "cwd": "Working Directory",
       "cwdPlaceholder": "Optional",
       "registryUrl": "Registry",

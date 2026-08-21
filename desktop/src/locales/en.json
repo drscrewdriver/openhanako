@@ -2220,6 +2220,7 @@
       "statusNeedsAuth": "Needs sign-in",
       "command": "Command",
       "args": "Arguments",
+      "argsHint": "One argument per line, e.g. -y and @modelcontextprotocol/server-github on separate lines.",
       "cwd": "Working Directory",
       "cwdPlaceholder": "Optional",
       "registryUrl": "Registry",

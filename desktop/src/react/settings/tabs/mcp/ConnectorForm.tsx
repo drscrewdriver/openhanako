@@ -288,15 +288,18 @@ export function ConnectorForm({
                 placeholder="npx"
               />
             </div>
-            <div className={fieldHalfClass}>
-              <label className={styles['settings-form-label']}>{t('settings.mcp.args')}</label>
-              <input
-                className={styles['settings-input']}
-                value={form.args}
-                onChange={(e) => setForm({ ...form, args: e.target.value })}
-                placeholder="-y @modelcontextprotocol/server-github"
-              />
-            </div>
+            <div className={fieldHalfClass} />
+          </div>
+          <div className={fieldFullClass}>
+            <label className={styles['settings-form-label']}>{t('settings.mcp.args')}</label>
+            <textarea
+              className={styles['settings-textarea']}
+              value={form.args}
+              onChange={(e) => setForm({ ...form, args: e.target.value })}
+              placeholder={'-y\n@modelcontextprotocol/server-github'}
+              rows={2}
+            />
+            <span className={styles['settings-form-hint']}>{t('settings.mcp.argsHint')}</span>
           </div>
           <div className={styles['settings-form-grid']}>
             <div className={fieldHalfClass}>

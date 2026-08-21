@@ -2151,6 +2151,7 @@
       "statusNeedsAuth": "需重新登入",
       "command": "命令",
       "args": "參數",
+      "argsHint": "每行一個參數，例如 -y 和 @modelcontextprotocol/server-github 分開填寫。",
       "cwd": "工作目錄",
       "cwdPlaceholder": "可選",
       "registryUrl": "Registry",
